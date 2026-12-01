@@ -1,0 +1,13 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: postgres-config
+  namespace: shopnova
+  labels:
+    app.kubernetes.io/name: postgres
+    app.kubernetes.io/instance: shopnova
+    app.kubernetes.io/component: database
+    app.kubernetes.io/part-of: shopnova
+data:
+  POSTGRES_DB: shopnova
+  POSTGRES_USER: shopnova_user

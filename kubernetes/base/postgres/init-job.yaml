@@ -1,0 +1,71 @@
+
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: postgres-init
+  namespace: shopnova
+  labels:
+    app.kubernetes.io/name: postgres
+    app.kubernetes.io/component: database-init
+    app.kubernetes.io/part-of: shopnova
+
+spec:
+  backoffLimit: 3
+
+  template:
+    metadata:
+      labels:
+        app: postgres-init
+
+    spec:
+      restartPolicy: Never
+
+      containers:
+        - name: schema-init
+          image: postgres:18
+          imagePullPolicy: IfNotPresent
+
+          command:
+            - /bin/sh
+            - -c
+            - |
+              echo "Waiting for PostgreSQL..."
+
+              until pg_isready -h "$DB_HOST" -p "$DB_PORT" -U "$DB_USER" -d "$DB_NAME"; do
+                sleep 2
+              done
+
+              echo "PostgreSQL is ready. Executing schema..."
+
+              psql \
+                -v ON_ERROR_STOP=1 \
+                -h "$DB_HOST" \
+                -p "$DB_PORT" \
+                -U "$DB_USER" \
+                -d "$DB_NAME" \
+                -f /sql/init.sql
+
+          env:
+            - name: DB_HOST
+              value: postgres
+            - name: DB_PORT
+              value: "5432"
+            - name: DB_NAME
+              value: shopnova
+            - name: DB_USER
+              value: shopnova_user
+            - name: PGPASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: postgres-secret
+                  key: POSTGRES_PASSWORD
+
+          volumeMounts:
+            - name: postgres-init
+              mountPath: /sql
+              readOnly: true
+
+      volumes:
+        - name: postgres-init
+          configMap:
+            name: postgres-init

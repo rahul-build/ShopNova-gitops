@@ -1,0 +1,25 @@
+deployment:
+  replicas: 1
+
+providers:
+  kubernetesIngress:
+    enabled: false
+  kubernetesCRD:
+    enabled: false
+  kubernetesGateway:
+    enabled: true
+    gatewayClass: traefik
+
+gatewayClass:
+  enabled: true
+  name: traefik
+
+gateway:
+  enabled: false
+
+service:
+  enabled: true
+  spec:
+    type: ClusterIP
+ingressClass:
+  enabled: false

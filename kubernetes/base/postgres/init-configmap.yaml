@@ -1,0 +1,10 @@
+﻿apiVersion: v1
+data:
+  init.sql: "\r\nCREATE TABLE IF NOT EXISTS products (\r\n    id SERIAL PRIMARY KEY,\r\n
+    \   name VARCHAR(150) NOT NULL,\r\n    description TEXT,\r\n    price NUMERIC(10,
+    2) NOT NULL CHECK (price >= 0),\r\n    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP\r\n);\r\n"
+kind: ConfigMap
+metadata:
+  creationTimestamp: null
+  name: postgres-init
+  namespace: shopnova
