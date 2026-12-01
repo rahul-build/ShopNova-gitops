@@ -68,4 +68,4 @@ spec:
       volumes:
         - name: postgres-init
           configMap:
-            name: postgres-init
+            name: postgres-secret-64ft952fkh
