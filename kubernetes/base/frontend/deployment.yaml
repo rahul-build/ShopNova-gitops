@@ -65,7 +65,7 @@ spec:
 
       containers:
         - name: frontend
-          image: rahul569/shopnova-frontend:328f6975543228095f2aba6dd1720f0022d6ff15
+          image: rahul569/shopnova-frontend:08b619e4aef5c4f0bb80c9feba81b3450fc1267a
           imagePullPolicy: IfNotPresent
 
           ports:
