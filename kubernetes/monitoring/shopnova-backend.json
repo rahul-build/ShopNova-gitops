@@ -1,7 +1,11 @@
 {
   "uid": "shopnova-backend",
   "title": "ShopNova Backend",
-  "tags": ["shopnova", "fastapi", "backend"],
+  "tags": [
+    "shopnova",
+    "fastapi",
+    "backend"
+  ],
   "timezone": "browser",
   "schemaVersion": 39,
   "version": 1,
@@ -22,7 +26,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "sum(http_requests_total{namespace=\"shopnova\",service=\"backend\"})",
+          "expr": "sum(increase(http_requests_total{namespace=\"shopnova\",service=\"backend\"}[$__range]))",
           "instant": true
         }
       ],
@@ -34,7 +38,9 @@
       },
       "options": {
         "reduceOptions": {
-          "calcs": ["lastNotNull"],
+          "calcs": [
+            "lastNotNull"
+          ],
           "fields": "",
           "values": false
         },
@@ -74,7 +80,9 @@
       },
       "options": {
         "reduceOptions": {
-          "calcs": ["lastNotNull"],
+          "calcs": [
+            "lastNotNull"
+          ],
           "fields": "",
           "values": false
         },
@@ -174,7 +182,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "sum(rate(http_requests_total{namespace=\"shopnova\",service=\"backend\",status=\"5xx\"}[5m]))",
+          "expr": "sum(rate(http_requests_total{namespace=\"shopnova\",service=\"backend\",status=\"5xx\"}[5m])) or vector(0)",
           "legendFormat": "5xx errors/sec"
         }
       ],
