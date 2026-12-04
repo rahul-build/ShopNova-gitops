@@ -1,0 +1,65 @@
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: shopnova-backend-alerts
+  namespace: monitoring
+  labels:
+    release: kube-prometheus-stack
+spec:
+  groups:
+    - name: shopnova.backend.rules
+      interval: 30s
+      rules:
+        - alert: ShopNovaBackendTargetDown
+          expr: up{namespace="shopnova",service="backend"} == 0
+          for: 2m
+          labels:
+            severity: warning
+          annotations:
+            summary: "ShopNova backend replica is unreachable"
+            description: "A backend replica has failed Prometheus scraping for more than 2 minutes."
+
+        - alert: ShopNovaBackendScrapeMissing
+          expr: absent(up{namespace="shopnova",service="backend"})
+          for: 2m
+          labels:
+            severity: critical
+          annotations:
+            summary: "ShopNova backend monitoring target missing"
+            description: "Prometheus cannot find any backend targets for more than 2 minutes."
+
+        - alert: ShopNovaBackendHigh5xxRate
+          expr: |
+            (
+              (
+                sum(rate(http_requests_total{namespace="shopnova",service="backend",status="5xx"}[5m]))
+                or vector(0)
+              )
+              /
+              clamp_min(sum(rate(http_requests_total{namespace="shopnova",service="backend"}[5m])), 0.001)
+            ) > 0.05
+            and
+            sum(rate(http_requests_total{namespace="shopnova",service="backend"}[5m])) > 0.1
+          for: 5m
+          labels:
+            severity: warning
+          annotations:
+            summary: "ShopNova backend HTTP 5xx rate is high"
+            description: "More than 5% of backend requests are returning HTTP 5xx errors."
+
+        - alert: ShopNovaBackendHighP95Latency
+          expr: |
+            histogram_quantile(
+              0.95,
+              sum by (le) (
+                rate(http_request_duration_highr_seconds_bucket{namespace="shopnova",service="backend"}[5m])
+              )
+            ) > 0.5
+            and
+            sum(rate(http_requests_total{namespace="shopnova",service="backend"}[5m])) > 0.1
+          for: 5m
+          labels:
+            severity: warning
+          annotations:
+            summary: "ShopNova backend latency is high"
+            description: "Backend P95 request latency has exceeded 500 milliseconds for 5 minutes."
